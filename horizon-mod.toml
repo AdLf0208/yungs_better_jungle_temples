@@ -1,13 +1,24 @@
-# Port-owned content mod for YUNG's Better Jungle Temples 3.1.2 (NeoForge,
-# Minecraft 1.21.1): its worldgen, carried as 26.3 data. The structure, its
-# templates, pools, processor lists, loot tables, tags and language files are
-# the upstream mod's own work under the LGPL-3.0 (see ../LICENSE and
-# ../LICENSE-NOTICE.md); the port ships them under the same licence.
+# YUNG's Better Jungle Temples 3.1.2, carried from the ATM10 1.21.1 jar by
+# horizon-port-pack. Licence: LGPL-3.0-only (META-INF/neoforge.mods.toml:
+# license = "LGPLv3"); the text travels as LICENSE at the port root with the
+# complete corresponding source.
+#
+# Port record only - NOT shipped. The delivered package is built from
+# content/, whose horizon-mod.toml deliberately has no [native] section:
+# this is a content-only .hmod (registry kind = "mod"), and a [native]
+# section in the shipped manifest would make fetch reject it as a native
+# package. The section below records the campaign pin this package was
+# gated and proven at; do not build a package from this root manifest.
 id = "betterjungletemples"
 name = "YUNG's Better Jungle Temples"
-version = "0.2.0"
+version = "0.2.2"
 description = "A complete redesign of the jungle temple: one YUNG's jigsaw structure with 127 templates, 18 pools, its loot tables and biome tag"
 authors = ["YUNGNICKYOUNG", "Tera"]
 api = "0.2"
 side = "both"
 capabilities = ["registries"]
+
+[native]
+game = "26.3"
+horizon = "7ec3f5b46c2cd06bff377e8080bffef3e7edff19"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
