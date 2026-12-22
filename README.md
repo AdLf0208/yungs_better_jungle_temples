@@ -1,70 +1,72 @@
-# YUNG's Better Jungle Temples — a Horizon port
+# YUNG's Better Jungle Temples — Horizon port
 
-**YUNG's Better Jungle Temples** is a Minecraft mod. Redesigns & enhances vanilla's jungle temples. This repository is a **port of it to [Horizon](https://github.com/horizon-rust/horizon)**, the Rust engine for Minecraft Java 26.3. It carries the complete source of the port plus the content files it ships, and installs as a single `.hmod` package.
+The worldgen data of **YUNG's Better Jungle Temples 3.1.2** (NeoForge, Minecraft
+1.21.1) as a Horizon **content mod** (`.hmod`, API 0.2) for Minecraft **26.3**:
+one structure, 127 templates, 17 template pools, 2 processor lists, its loot
+tables and tags. No code — the Java mod's placement and processors are expressed
+with the game's own data processors.
 
-Upstream: [YUNG-GANG/YUNGs-Better-Jungle-Temples](https://github.com/YUNG-GANG/YUNGs-Better-Jungle-Temples) — licence **LGPL-3.0-only**.
+- **Licence:** LGPL-3.0 (the upstream mod's). `LICENSE` is the upstream text,
+  `LICENSE-NOTICE.md` records where it was read.
+- **Package:** `content/betterjungletemples.hmod`, 632,952 B, sha256
+  `353285235c99627ced9a5838507690e5d99a209de7546259bf36811a41a1d149`, 158
+  entries, version **0.2.2**, reproducible (two clean builds hash identically).
+- **Pin:** Horizon `7ec3f5b46c2cd06bff377e8080bffef3e7edff19`, horizon-mixins
+  `e59da9094f0c2fdda6c627fe9eff22dec6a906f0` (campaign pin; the package itself is
+  content-only and names no native pin).
 
-| | |
-|---|---|
-| Upstream mod | YUNG's Better Jungle Temples ([source](https://github.com/YUNG-GANG/YUNGs-Better-Jungle-Temples)) |
-| Ported to | Horizon 0b14f8a, Minecraft Java 26.3, mod API `0.2` |
-| Package | `betterjungletemples.hmod` (install it with the Horizon launcher) |
-| Licence | **LGPL-3.0-only** — the upstream mod's licence; see [Licence and credit](#licence-and-credit) |
-
-## What this port implements
-
-### What this slice does
+## What this slice does
 
 - The structure `betterjungletemples:jungle_temple` places and generates: a
   YUNG's jigsaw whose start is 25–30 blocks under the surface, its 17 pools and
   127 templates assembled by the game, its chests filled from
   `betterjungletemples:chests/{campsite,treasure}`, its biome tag attached to
-  `#minecraft:has_structure/jungle_temple`.
+  `#minecraft:has_structure/jungle_temple`. A **world-generated** temple is
+  entered on foot (`ctl goto` in 64-block stages, so its chunks stay loaded),
+  censused (its markers present, no template placeholder) and its treasure chest
+  opened (hosted run 50996963145).
 - Its placement is carried as `minecraft:random_spread` with YUNG's own rules
   (`horizon:avoid_biomes` for the ocean/river refusal,
   `horizon:exclusion_zone` for the enhanced exclusion zone around
   `minecraft:jungle_temples`).
 - Its processor lists are carried: the palette-replacement, pillar, torch,
   blast-furnace and cave-vine processors are `horizon:pick` /
-  `horizon:yung_pillar` with the mod's own probabilities and properties.
+  `horizon:yung_pillar` with the mod's own probabilities and properties. Since
+  0.2.1 the cave vines carry YUNG's uniform age and 25 % berries; since 0.2.2 the
+  four flagged stair outputs re-roll their facing/half.
+- The carried `archaeology/emerald` table is proved end to end: the placed
+  challenge room's `suspicious_gravel` names it and brushing yields exactly one
+  emerald (a bare suspicious gravel brushed the same way yields none).
+- Both carried chest tables are proved by name: 38 chests placed with
+  `betterjungletemples:chests/{campsite,treasure}` and a fixed seed, every
+  rolled item checked against that table's own JSON with the whole declared
+  pool seen, and a chest with no loot table yields only its seeded stick.
 - The five pool elements gated on Create/Supplementaries/Alex's Mobs are off
   (their templates stay in the package unused), so no placed template names
   another mod's blocks.
 
-## Not yet ported
+## What it does not do (see `notes.md`)
 
-No omissions are recorded for this slice; `notes.md` is the authoritative list.
+- Dispensers in the temple are empty (the mod filled them with random arrows);
+  the temple's item frames are template entities and do place.
+- Placed water does not flow.
+- Vanilla `minecraft:jungle_pyramid`s still generate (the mod's mixin turned
+  them off; there is no `horizon:disables` at this pin).
+- The mod's `yungsapi` tag file is not shipped (a content mod may only own its
+  own namespace), so two YUNG content ports cannot be enabled together.
 
-## Installing
+## Building and checking
 
-1. Install the [Horizon launcher](https://github.com/horizon-rust/horizon/releases) (0.2.70 or newer).
-2. Add `betterjungletemples.hmod` to the instance's mods.
-3. The package is pinned to a specific Horizon build; the launcher checks that pin.
+The campaign's slices run on the hosted GitHub Actions pipeline
+(`ports/tools/gh-slice.sh` on `test/github-actions-<mod>`); the local commands
+below are the maintainer's fallback:
 
-## Licence and credit
-
-YUNG's Better Jungle Temples was created by its upstream authors; the code, models and assets in the original mod
-remain theirs and are used here under **LGPL-3.0-only**. The Rust in this repository is a clean-room
-rewrite for Horizon, not a translation of the original source.
-
-- `LICENSE` — the upstream licence text.
-- `LICENSE-NOTICE.md` — what this port carries and where it came from.
-- The upstream project: https://github.com/YUNG-GANG/YUNGs-Better-Jungle-Temples
-
-## Technical details
-
-```
-horizon-mod.toml   package manifest (id, version, api, [native] pin)
-Cargo.toml         the crate; depends on `horizon-mod-api` from the fetched SDK
-src/               lib.rs (the one `impl Hooks`), runtime.rs (pure logic + tests), glue
-assets/ data/      the content the package ships
-tools/             content generators and the e2e scenario
+```sh
+python3 tools/build_content.py                 # content/ from the jar + the pinned carry
+cd content && cargo horizon-mod build          # target/horizon-mod/betterjungletemples.hmod
+cargo horizon-mod check betterjungletemples.hmod
 ```
 
-- Build: `cargo horizon-mod build` (packages; it does not compile against the game).
-- Test: `cargo test`, `cargo clippy --all-targets -- -D warnings`.
-- In-game: `ports/tools/launcher-game.sh run betterjungletemples` in the campaign tree, or install the
-  `.hmod` and play; the harness scenario is `tools/e2e.sh`.
-
-This repository is generated from the campaign's port at `ports/betterjungletemples/`; the port's own
-`notes.md` is the full record (decisions, traps, evidence).
+The in-game check, `tools/e2e.sh`, runs one leg per launch (`MODE=place`,
+`MODE=vanilla`, `MODE=absent`, `MODE=reroll`, `SELFTEST=1`); `VALIDATION.md` and
+`notes.md` carry the recorded output.
